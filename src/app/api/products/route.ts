@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getFilteredProductsWithPagination, getLiveCategories, findCategoryBySlugOrName } from "@/lib/woocommerce";
+import { getFilteredProductsWithPagination, getLiveCategories, findCategoryBySlugOrName, prioritizeAmsotto } from "@/lib/woocommerce";
 
 export async function GET(req: Request) {
   try {
@@ -16,11 +16,15 @@ export async function GET(req: Request) {
 
     // Determine category ID if filtering by slug
     let categoryId: number | undefined;
+    let isPickle = category?.toLowerCase() === "pickle";
     if (category && category !== "all" && category !== "all-products") {
       const categories = await getLiveCategories();
       const matched = findCategoryBySlugOrName(categories, category);
       if (matched) {
         categoryId = matched.id;
+        if (matched.slug.toLowerCase() === "pickle") {
+          isPickle = true;
+        }
       }
     }
 
@@ -39,6 +43,10 @@ export async function GET(req: Request) {
       order = "desc";
     }
 
+    const reqPage = Math.max(1, Number(page) || 1);
+    const reqPerPage = Math.max(1, Number(per_page) || 12);
+    const shouldPrioritizeAmsotto = isPickle && sort === "newest";
+
     const result = await getFilteredProductsWithPagination({
       category: categoryId,
       min_price: min_price || undefined,
@@ -48,18 +56,28 @@ export async function GET(req: Request) {
       attribute_term,
       orderby,
       order,
-      page: Number(page),
-      per_page: Number(per_page),
+      page: shouldPrioritizeAmsotto ? 1 : reqPage,
+      per_page: shouldPrioritizeAmsotto ? 50 : reqPerPage,
     });
+
+    const products = shouldPrioritizeAmsotto
+      ? prioritizeAmsotto(result.products).slice(
+          (reqPage - 1) * reqPerPage,
+          reqPage * reqPerPage
+        )
+      : result.products;
+    const totalPages = shouldPrioritizeAmsotto
+      ? Math.max(1, Math.ceil(result.total / reqPerPage))
+      : result.totalPages;
 
     return NextResponse.json(
       {
         success: true,
-        products: result.products,
+        products,
         total: result.total,
-        totalPages: result.totalPages,
-        currentPage: result.currentPage,
-        count: result.products.length,
+        totalPages,
+        currentPage: reqPage,
+        count: products.length,
       },
       {
         headers: {

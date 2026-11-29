@@ -15,7 +15,7 @@ interface AuthContextType {
     address?: string;
     city?: string;
   }) => Promise<{ success: boolean; error?: string }>;
-  updateProfile: (data: Partial<CustomerProfile>) => Promise<{ success: boolean; error?: string }>;
+  updateProfile: (data: Partial<CustomerProfile> & { password?: string }) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
 }
 
@@ -100,9 +100,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const updateProfile = async (updateData: Partial<CustomerProfile>) => {
-    if (!user || !user.id) {
+  const updateProfile = async (updateData: Partial<CustomerProfile> & { password?: string }) => {
+    if (!user) {
       return { success: false, error: "Not logged in." };
+    }
+    if (!user.id) {
+      return {
+        success: false,
+        error: "অ্যাকাউন্ট আইডি পাওয়া যায়নি। অনুগ্রহ করে Sign Out করে আবার Sign In করুন।",
+      };
     }
 
     try {

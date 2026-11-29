@@ -10,7 +10,8 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { ScrollToTop } from "@/components/ScrollToTop";
-import { getNavigationMenu } from "@/lib/woocommerce";
+import { FloatingActions } from "@/components/FloatingActions";
+import { getNavigationMenu, getSiteIconUrl } from "@/lib/woocommerce";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -19,73 +20,77 @@ export const viewport: Viewport = {
   themeColor: "#062b1e",
 };
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
-  title: {
-    default: `${siteConfig.name} - খাঁটি ও বিশুদ্ধ প্রাকৃতিক খাদ্য সামগ্রী | ${siteConfig.englishName}`,
-    template: `%s | ${siteConfig.name} (${siteConfig.englishName})`,
-  },
-  description: siteConfig.description,
-  keywords: siteConfig.keywords,
-  authors: [{ name: siteConfig.englishName, url: siteConfig.url }],
-  creator: siteConfig.name,
-  publisher: siteConfig.englishName,
-  applicationName: siteConfig.englishName,
-  generator: "Next.js",
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
-  alternates: {
-    canonical: siteConfig.url,
-  },
-  openGraph: {
-    type: "website",
-    locale: "bn_BD",
-    url: siteConfig.url,
-    siteName: `${siteConfig.name} - ${siteConfig.englishName}`,
-    title: `${siteConfig.name} - খাঁটি ও বিশুদ্ধ প্রাকৃতিক খাদ্য সামগ্রী`,
+export async function generateMetadata(): Promise<Metadata> {
+  const siteIconUrl = await getSiteIconUrl();
+
+  return {
+    metadataBase: new URL(siteConfig.url),
+    title: {
+      default: `${siteConfig.name} - খাঁটি ও বিশুদ্ধ প্রাকৃতিক খাদ্য সামগ্রী | ${siteConfig.englishName}`,
+      template: `%s | ${siteConfig.name} (${siteConfig.englishName})`,
+    },
     description: siteConfig.description,
-    images: [
-      {
-        url: "/logo.webp",
-        width: 800,
-        height: 600,
-        alt: `${siteConfig.name} - ${siteConfig.tagline}`,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${siteConfig.name} - ${siteConfig.englishName}`,
-    description: siteConfig.description,
-    images: ["/logo.webp"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+    keywords: siteConfig.keywords,
+    authors: [{ name: siteConfig.englishName, url: siteConfig.url }],
+    creator: siteConfig.name,
+    publisher: siteConfig.englishName,
+    applicationName: siteConfig.englishName,
+    generator: "Next.js",
+    formatDetection: {
+      email: false,
+      address: false,
+      telephone: false,
+    },
+    alternates: {
+      canonical: siteConfig.url,
+    },
+    openGraph: {
+      type: "website",
+      locale: "bn_BD",
+      url: siteConfig.url,
+      siteName: `${siteConfig.name} - ${siteConfig.englishName}`,
+      title: `${siteConfig.name} - খাঁটি ও বিশুদ্ধ প্রাকৃতিক খাদ্য সামগ্রী`,
+      description: siteConfig.description,
+      images: [
+        {
+          url: "/logo.webp",
+          width: 800,
+          height: 600,
+          alt: `${siteConfig.name} - ${siteConfig.tagline}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${siteConfig.name} - ${siteConfig.englishName}`,
+      description: siteConfig.description,
+      images: ["/logo.webp"],
+    },
+    robots: {
       index: true,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
     },
-  },
-  icons: {
-    icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/icon", sizes: "32x32", type: "image/png" },
-    ],
-    apple: [
-      { url: "/apple-icon", sizes: "180x180", type: "image/png" },
-    ],
-  },
-  verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
-  },
-};
+    icons: siteIconUrl
+      ? {
+          icon: [{ url: siteIconUrl }],
+          shortcut: [{ url: siteIconUrl }],
+          apple: [{ url: siteIconUrl }],
+        }
+      : {
+          icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+        },
+    verification: {
+      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    },
+  };
+}
 
 export default async function RootLayout({
   children,
@@ -159,6 +164,7 @@ export default async function RootLayout({
               <Footer />
               <CartDrawer />
               <MobileBottomNav />
+              <FloatingActions />
             </WishlistProvider>
           </CartProvider>
         </AuthProvider>

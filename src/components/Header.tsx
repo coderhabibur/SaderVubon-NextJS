@@ -142,7 +142,6 @@ export function Header({ navItems: initialNavItems }: HeaderProps = {}) {
               <Sparkles className="w-3 h-3 text-amber-400 animate-spin" style={{ animationDuration: '8s' }} />
               স্বাদের ভুবন
             </span>
-            <span className="hidden sm:inline text-emerald-600/70">|</span>
             <span className="hidden sm:inline text-emerald-100 font-medium">
               ১০০% খাঁটি, প্রাকৃতিক ও নির্ভেজাল খাদ্যের নিশ্চয়তা
             </span>

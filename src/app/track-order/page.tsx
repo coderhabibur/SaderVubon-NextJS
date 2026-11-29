@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { TrackOrderClientView } from "./TrackOrderClientView";
@@ -25,5 +26,9 @@ export const metadata: Metadata = {
 };
 
 export default function TrackOrderPage() {
-  return <TrackOrderClientView />;
+  return (
+    <Suspense fallback={null}>
+      <TrackOrderClientView />
+    </Suspense>
+  );
 }

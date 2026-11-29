@@ -22,6 +22,7 @@ import {
   Check,
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { WhatsAppIcon } from "@/components/icons/BrandIcons";
 
 export const metadata: Metadata = {
   title: "আমাদের সম্পর্কে | স্বাদের ভুবন (Sader Vubon)",
@@ -146,22 +147,26 @@ export default function AboutPage() {
     {
       name: "খাঁটি খেজুরের গুড়",
       sub: "দানাদার, পাটালি ও ঝোলা গুড়",
-      link: "/category/gur",
+      link: "/category/khejur-gur",
+      image: "https://sadervubon.com/wp-content/uploads/2025/12/combo-package-photo-min-scaled.jpg",
     },
     {
       name: "সুন্দরবনের খাঁটি মধু",
       sub: "প্রাকৃতিক চাকভাঙা অপরিশোধিত মধু",
       link: "/category/honey",
+      image: "https://sadervubon.com/wp-content/uploads/2023/10/k-honey.jpg",
     },
     {
       name: "ঘানির সরিষার তেল",
       sub: "কাঠের ঘানিতে ভাঙা খাঁটি ঝাঁঝ",
       link: "/category/oil",
+      image: "https://sadervubon.com/wp-content/uploads/2023/10/সরিষার-তেল-৫-লিটার.jpg",
     },
     {
       name: "ঘরোয়া মুখরোচক আচার",
       sub: "আম, বরই, তেঁতুল ও রসুনের আচার",
       link: "/category/pickle",
+      image: "https://sadervubon.com/wp-content/uploads/2025/08/DSC05987-scaled.jpg",
     },
   ];
 
@@ -185,7 +190,7 @@ export default function AboutPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center relative z-10">
             {/* Left Content Column (order-2 on mobile, order-1 on desktop) */}
-            <div className="lg:col-span-6 space-y-5 text-center lg:text-left order-2 lg:order-1">
+            <div className="lg:col-span-6 min-w-0 space-y-5 text-center lg:text-left order-2 lg:order-1">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs sm:text-sm font-bold tracking-wide">
                 <Sparkles className="w-4 h-4 text-amber-400" />
                 <span>প্রকৃতির বিশুদ্ধতা ও ঐতিহ্যের অঙ্গীকার</span>
@@ -242,13 +247,13 @@ export default function AboutPage() {
             </div>
 
             {/* Right Image Column (order-1 on mobile so image appears first, order-2 on desktop) */}
-            <div className="lg:col-span-6 relative flex justify-center lg:justify-end order-1 lg:order-2">
+            <div className="lg:col-span-6 min-w-0 relative flex justify-center lg:justify-end order-1 lg:order-2">
               <div className="relative w-full max-w-[540px] lg:max-w-[580px] xl:max-w-[620px] group">
                 {/* Glowing Luxury Ambient Aura */}
                 <div className="absolute -inset-3 rounded-3xl bg-gradient-to-tr from-amber-400/30 via-emerald-400/25 to-amber-500/10 blur-xl -z-10 group-hover:scale-105 transition-transform duration-700" />
 
                 {/* Main Image Frame - Prominent, High-Resolution & Clear */}
-                <div className="relative overflow-hidden rounded-3xl border-4 border-amber-400/40 shadow-2xl bg-emerald-950/70 aspect-[4/3] sm:aspect-[16/11] lg:aspect-[4/3.2] min-h-[280px] sm:min-h-[400px] lg:min-h-[460px]">
+                <div className="relative overflow-hidden rounded-3xl border-4 border-amber-400/40 shadow-2xl bg-emerald-950/70 aspect-[4/3] sm:aspect-[16/11] lg:aspect-[4/3.2] sm:min-h-[400px] lg:min-h-[460px]">
                   <Image
                     src="/images/hero-gur-farmer.jpg"
                     alt="স্বাদের ভুবনের দক্ষ গাছি ও খাঁটি গুড় তৈরির দৃশ্য"
@@ -458,126 +463,195 @@ export default function AboutPage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {categories.map((c, i) => (
               <Link
                 key={i}
                 href={c.link}
-                className="group bg-white p-5 rounded-2xl border border-gray-200/80 shadow-xs hover:border-brand-green hover:shadow-md transition block"
+                className="group bg-white rounded-2xl border border-gray-200/80 shadow-xs hover:border-brand-green hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col"
               >
-                <div className="flex items-center justify-between">
-                  <h3 className="font-black text-gray-900 group-hover:text-brand-green transition text-base">
-                    {c.name}
-                  </h3>
-                  <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-brand-green group-hover:translate-x-1 transition" />
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-100">
+                  <Image
+                    src={c.image}
+                    alt={c.name}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />
                 </div>
-                <p className="text-xs text-gray-500 mt-1">{c.sub}</p>
+
+                <div className="p-4 sm:p-5 flex-1 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="font-black text-gray-900 group-hover:text-brand-green transition text-base leading-snug">
+                      {c.name}
+                    </h3>
+                    <p className="text-xs text-gray-500 mt-1 line-clamp-1">{c.sub}</p>
+                  </div>
+                  <div className="w-8 h-8 rounded-full bg-emerald-50 text-brand-green group-hover:bg-brand-green group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  </div>
+                </div>
               </Link>
             ))}
           </div>
         </div>
 
         {/* LOCATION & CONTACT CARD */}
-        <div className="bg-white rounded-3xl border border-gray-200/90 p-6 sm:p-10 shadow-xs mb-12 sm:mb-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7 space-y-4">
-              <span className="text-brand-green font-bold text-xs uppercase tracking-wider bg-emerald-50 px-3 py-1 rounded-md border border-emerald-100">
-                আমাদের সাথে থাকুন
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-gray-950 font-heading">
-                সরাসরি যোগাযোগ ও সহায়তা
-              </h2>
-              <p className="text-gray-600 text-xs sm:text-sm leading-relaxed">
-                পণ্য অর্ডার, বাল্ক ক্রয়, পরামর্শ কিংবা যেকোনো তথ্যের জন্য সরাসরি কল করুন আমাদের ডেডিকেটেড সাপোর্ট লাইনে। আপনার সন্তুষ্টিই আমাদের সর্বোচ্চ প্রেরণা।
-              </p>
+        <div className="bg-white rounded-3xl border border-gray-200/90 p-6 sm:p-10 shadow-sm mb-12 sm:mb-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="lg:col-span-7 space-y-5">
+              <div>
+                <span className="inline-block text-brand-green font-bold text-xs uppercase tracking-wider bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/80">
+                  আমাদের সাথে থাকুন
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black text-gray-950 mt-3 font-heading">
+                  সরাসরি যোগাযোগ ও সহায়তা
+                </h2>
+                <p className="text-gray-600 text-xs sm:text-sm leading-relaxed mt-2 max-w-xl">
+                  পণ্য অর্ডার, বাল্ক ক্রয়, পরামর্শ কিংবা যেকোনো তথ্যের জন্য সরাসরি কল করুন আমাদের ডেডিকেটেড সাপোর্ট লাইনে। আপনার সন্তুষ্টিই আমাদের সর্বোচ্চ প্রেরণা।
+                </p>
+              </div>
 
-              <div className="space-y-3 pt-2 text-xs sm:text-sm text-gray-700">
-                <div className="flex items-start gap-3">
-                  <MapPin className="w-4 h-4 text-brand-green shrink-0 mt-0.5" />
-                  <span>
-                    <strong>প্রধান কার্যালয়:</strong> {siteConfig.contact.addressBangla}
-                  </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="sm:col-span-2 flex items-start gap-3.5 p-3.5 rounded-2xl bg-gray-50/80 border border-gray-200/70 hover:border-emerald-300/80 transition">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-brand-green flex items-center justify-center shrink-0 border border-emerald-100">
+                    <MapPin className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold text-gray-500">প্রধান কার্যালয়</p>
+                    <p className="text-xs sm:text-sm font-bold text-gray-900 mt-0.5 leading-snug">
+                      {siteConfig.contact.addressBangla}
+                    </p>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <Phone className="w-4 h-4 text-brand-green shrink-0" />
-                  <span>
-                    <strong>হটলাইন ও হোয়াটসঅ্যাপ:</strong>{" "}
-                    <a
-                      href={`tel:${siteConfig.contact.hotline}`}
-                      className="text-brand-green font-bold hover:underline"
-                    >
+
+                <a
+                  href={`tel:${siteConfig.contact.hotline}`}
+                  className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-gray-50/80 border border-gray-200/70 hover:border-emerald-300 hover:bg-emerald-50/30 transition group"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100 group-hover:scale-105 transition-transform">
+                    <Phone className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold text-gray-500">হটলাইন ও হোয়াটসঅ্যাপ</p>
+                    <p className="text-sm font-black text-brand-green mt-0.5">
                       {siteConfig.contact.hotline}
-                    </a>
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Mail className="w-4 h-4 text-brand-green shrink-0" />
-                  <span>
-                    <strong>ইমেইল:</strong>{" "}
-                    <a
-                      href={`mailto:${siteConfig.contact.email}`}
-                      className="text-brand-green hover:underline"
-                    >
+                    </p>
+                  </div>
+                </a>
+
+                <a
+                  href={`mailto:${siteConfig.contact.email}`}
+                  className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-gray-50/80 border border-gray-200/70 hover:border-emerald-300 hover:bg-emerald-50/30 transition group"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100 group-hover:scale-105 transition-transform">
+                    <Mail className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold text-gray-500">অফিসিয়াল ইমেইল</p>
+                    <p className="text-xs sm:text-sm font-bold text-gray-900 group-hover:text-brand-green truncate mt-0.5 transition-colors">
                       {siteConfig.contact.email}
-                    </a>
-                  </span>
-                </div>
+                    </p>
+                  </div>
+                </a>
               </div>
             </div>
 
-            <div className="lg:col-span-5 bg-gradient-to-br from-emerald-50 to-amber-50/60 rounded-2xl p-6 border border-emerald-100 text-center">
-              <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-xs text-brand-green">
-                <HeartHandshake className="w-6 h-6" />
-              </div>
-              <h3 className="font-black text-gray-950 text-base mb-1">
-                নিশ্চিন্ত কেনাকাটার নিশ্চয়তা
-              </h3>
-              <p className="text-xs text-gray-600 mb-4 leading-relaxed">
-                কোনো অগ্রিম চার্জ নেই। পার্সেল ডেলিভারি পাওয়ার পর দেখে মূল্য দিন। কোনো অসঙ্গতি থাকলে ৭ দিনের মধ্যে সহজ রিটার্ন সুবিধা।
-              </p>
-              <div className="flex flex-col sm:flex-row gap-2.5 justify-center">
-                <a
-                  href={`https://wa.me/88${siteConfig.contact.whatsapp}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition"
-                >
-                  হোয়াটসঅ্যাপে চ্যাট করুন
-                </a>
-                <Link
-                  href="/contact"
-                  className="bg-white hover:bg-gray-50 text-gray-900 font-bold px-4 py-2.5 rounded-xl text-xs border border-gray-300 transition"
-                >
-                  যোগাযোগ পেজে যান
-                </Link>
+            <div className="lg:col-span-5 relative overflow-hidden bg-gradient-to-br from-[#f2fbf6] via-white to-[#fffaf0] rounded-2xl p-6 sm:p-7 border border-emerald-200/80 shadow-sm text-center">
+              <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-emerald-400/10 blur-2xl pointer-events-none" />
+              <div className="absolute -bottom-12 -left-12 w-32 h-32 rounded-full bg-amber-400/10 blur-2xl pointer-events-none" />
+
+              <div className="relative z-10">
+                <div className="w-14 h-14 bg-brand-green text-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-md shadow-emerald-900/15">
+                  <HeartHandshake className="w-6 h-6" />
+                </div>
+
+                <h3 className="font-black text-gray-950 text-lg mb-1.5 font-heading">
+                  নিশ্চিন্ত কেনাকাটার নিশ্চয়তা
+                </h3>
+                <p className="text-xs sm:text-sm text-gray-600 mb-5 leading-relaxed">
+                  কোনো অগ্রিম চার্জ নেই। পার্সেল ডেলিভারি পাওয়ার পর দেখে মূল্য দিন। কোনো অসঙ্গতি থাকলে ৭ দিনের মধ্যে সহজ রিটার্ন সুবিধা।
+                </p>
+
+                <div className="flex flex-col sm:flex-row gap-2.5 justify-center">
+                  <a
+                    href={`https://wa.me/88${siteConfig.contact.whatsapp}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold px-4 py-3 rounded-xl text-xs shadow-sm transition-all hover:scale-[1.02] active:scale-95"
+                  >
+                    <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                    <span>হোয়াটসঅ্যাপে চ্যাট করুন</span>
+                  </a>
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-gray-50 text-gray-900 font-bold px-4 py-3 rounded-xl text-xs border border-gray-300 shadow-2xs transition-all hover:scale-[1.02] active:scale-95"
+                  >
+                    <span>যোগাযোগ পেজে যান</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
         {/* BOTTOM CTA BANNER */}
-        <div className="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 rounded-3xl p-8 sm:p-12 text-center shadow-lg relative overflow-hidden">
-          <div className="relative z-10 max-w-2xl mx-auto space-y-4">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-gray-950 font-heading">
-              আজই আপনার পরিবারের জন্য বেছে নিন খাঁটি স্বাদ
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#062b1e] via-[#09422e] to-[#041f15] p-8 sm:p-12 lg:p-14 text-center shadow-xl border border-emerald-700/40">
+          {/* Subtle Ambient Glows */}
+          <div className="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-emerald-400/15 blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-24 -right-20 w-80 h-80 rounded-full bg-amber-400/15 blur-3xl pointer-events-none" />
+          <div className="hidden sm:block absolute top-6 right-8 w-28 h-28 rounded-full border border-dashed border-amber-400/20 pointer-events-none" />
+          <div className="hidden sm:block absolute bottom-6 left-8 w-20 h-20 rounded-full border border-emerald-400/20 pointer-events-none" />
+
+          <div className="relative z-10 max-w-2xl mx-auto space-y-5">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 text-amber-300 text-xs font-bold">
+              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <span>১০০% খাঁটি ও প্রাকৃতিক পণ্যের নিশ্চয়তা</span>
+            </span>
+
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white leading-snug font-heading">
+              আজই আপনার পরিবারের জন্য বেছে নিন{" "}
+              <span className="text-amber-400">খাঁটি স্বাদ</span>
             </h2>
-            <p className="text-gray-900/90 text-xs sm:text-sm max-w-lg mx-auto font-medium">
+
+            <p className="text-emerald-100/85 text-xs sm:text-base max-w-xl mx-auto leading-relaxed">
               ভেজালহীন খাবার উপহার দিন আপনার প্রিয়জনদের। আমাদের অনলাইন শপ ভিজিট করে ঘরে বসেই গ্রহণ করুন সেরা পণ্য।
             </p>
+
             <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
               <Link
                 href="/shop"
-                className="bg-emerald-900 hover:bg-emerald-950 text-white font-black px-8 py-3.5 rounded-xl shadow-md transition text-sm active:scale-95"
+                className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-gray-950 font-black px-7 py-3.5 rounded-2xl shadow-[0_8px_24px_rgba(245,158,11,0.3)] transition-all duration-200 text-sm hover:scale-[1.02] active:scale-95"
               >
-                এখনই অর্ডার করুন
+                <ShoppingBag className="w-4 h-4" />
+                <span>এখনই অর্ডার করুন</span>
+                <ArrowRight className="w-4 h-4" />
               </Link>
+
               <a
                 href={`tel:${siteConfig.contact.hotline}`}
-                className="bg-white hover:bg-gray-50 text-gray-950 font-black px-6 py-3.5 rounded-xl transition text-sm shadow-xs flex items-center gap-2"
+                className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold px-6 py-3.5 rounded-2xl border border-white/25 backdrop-blur-sm transition-all duration-200 text-sm hover:scale-[1.02] active:scale-95"
               >
-                <Phone className="w-4 h-4 text-emerald-800" />
+                <Phone className="w-4 h-4 text-amber-400" />
                 <span>কল করুন: {siteConfig.contact.hotline}</span>
               </a>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-4 border-t border-white/10 text-[11px] sm:text-xs text-emerald-100/80 font-medium">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
+                ১০০% নির্ভেজাল পণ্য
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Truck className="w-3.5 h-3.5 text-amber-400" />
+                সারা দেশে ক্যাশ অন ডেলিভারি
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-amber-400" />
+                ৭ দিনের সহজ রিটার্ন
+              </span>
             </div>
           </div>
         </div>

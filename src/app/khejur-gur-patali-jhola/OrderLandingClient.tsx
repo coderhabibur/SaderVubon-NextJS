@@ -218,9 +218,16 @@ const HERO_SHOWCASES: Record<
   },
 };
 
-export function OrderLandingClient({ initialProducts }: { initialProducts?: FunnelProduct[] }) {
+export function OrderLandingClient({
+  initialProducts,
+  reviewImages = [],
+}: {
+  initialProducts?: FunnelProduct[];
+  reviewImages?: ReviewScreenshot[];
+}) {
   const router = useRouter();
   const products = initialProducts && initialProducts.length > 0 ? initialProducts : DEFAULT_PRODUCTS;
+  const reviews = reviewImages;
 
   // Selected products state: map of productId -> quantity (0 means unselected)
   // Default: pre-select the popular item (id 21904) with quantity 1
@@ -372,7 +379,7 @@ export function OrderLandingClient({ initialProducts }: { initialProducts?: Funn
       setCanScrollReviewRight(scrollLeft + clientWidth < scrollWidth - 10);
       const cardWidth = clientWidth >= 1024 ? 310 : clientWidth >= 640 ? 280 : 240;
       const index = Math.round(scrollLeft / (cardWidth + 16));
-      setReviewActiveIndex(Math.min(REVIEWS.length - 1, Math.max(0, index)));
+      setReviewActiveIndex(Math.min(reviews.length - 1, Math.max(0, index)));
     }
   };
 
@@ -629,7 +636,7 @@ export function OrderLandingClient({ initialProducts }: { initialProducts?: Funn
           {/* Centered Luxury Hero Presentation Flow */}
           <div className="max-w-4xl xl:max-w-5xl mx-auto flex flex-col items-center text-center">
             {/* 1. Social Proof & Star Rating */}
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full bg-[#FAF1E6] border border-[#E5D0BC] text-[#4A1D0B] text-xs sm:text-sm font-bold mb-4 shadow-2xs whitespace-nowrap">
+            <div className="order-2 sm:order-1 inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full bg-[#FAF1E6] border border-[#E5D0BC] text-[#4A1D0B] text-xs sm:text-sm font-bold mb-4 shadow-2xs whitespace-nowrap">
               <div className="flex items-center text-[#D97706] shrink-0">
                 {[...Array(5)].map((_, i) => (
                   <Star key={i} className="w-3 sm:w-3.5 h-3 sm:h-3.5 fill-current text-[#D97706]" />
@@ -639,7 +646,7 @@ export function OrderLandingClient({ initialProducts }: { initialProducts?: Funn
             </div>
 
             {/* 2. High-Impact Headline Banner (Our New Luxury Molasses Style) */}
-            <div className="w-full max-w-3xl mx-auto bg-gradient-to-r from-[#7A2E12] via-[#943916] to-[#7A2E12] rounded-2xl sm:rounded-3xl p-4 sm:p-6 sm:px-8 border-2 border-[#C25E18]/80 shadow-xl shadow-[#7A2E12]/20 mb-5 sm:mb-6">
+            <div className="order-3 sm:order-2 w-full max-w-3xl mx-auto bg-gradient-to-r from-[#7A2E12] via-[#943916] to-[#7A2E12] rounded-2xl sm:rounded-3xl p-4 sm:p-6 sm:px-8 border-2 border-[#C25E18]/80 shadow-xl shadow-[#7A2E12]/20 mb-5 sm:mb-6">
               <h1 className="text-lg sm:text-2xl md:text-[26px] font-black text-white leading-relaxed sm:leading-snug font-heading tracking-tight">
                 আমাদের গ্রামের দক্ষ গাছি দ্বারা আমরা নিরাপদ খেজুর রস থেকে খেজুরের গুড় উৎপাদন করে থাকি।{" "}
                 <span className="text-[#FFD88D] inline-block font-black underline decoration-amber-400/60 decoration-2 underline-offset-4">
@@ -653,7 +660,7 @@ export function OrderLandingClient({ initialProducts }: { initialProducts?: Funn
             </div>
 
             {/* 3. Action CTA Button with Glace Animation */}
-            <div className="mb-8 sm:mb-10 w-full flex justify-center">
+            <div className="order-4 sm:order-3 mb-2 sm:mb-10 w-full flex justify-center">
               <button
                 type="button"
                 onClick={() => scrollToOrderForm()}
@@ -674,7 +681,7 @@ export function OrderLandingClient({ initialProducts }: { initialProducts?: Funn
             </div>
 
             {/* 4. Centerpiece Showcase Frame: Authentic Farmer & Gur Photo */}
-            <div className="relative max-w-xl sm:max-w-2xl lg:max-w-3xl w-full mx-auto">
+            <div className="order-1 sm:order-4 mb-8 sm:mb-0 relative max-w-xl sm:max-w-2xl lg:max-w-3xl w-full mx-auto">
               {/* Multi-layered Ambient Animated Glow Behind Frame */}
               <div
                 className="absolute -inset-4 bg-gradient-to-tr from-[#8B3A14]/25 via-amber-400/20 to-emerald-600/15 rounded-[2.5rem] blur-2xl pointer-events-none animate-pulse"
@@ -752,7 +759,7 @@ export function OrderLandingClient({ initialProducts }: { initialProducts?: Funn
             </div>
 
             {/* Reassurance Text Under Image (Clean & unboxed like reference image) */}
-            <p className="mt-7 sm:mt-9 text-sm sm:text-base md:text-lg font-bold text-[#4A1D0B] flex items-center justify-center gap-2 text-center px-4">
+            <p className="order-5 mt-5 sm:mt-9 text-sm sm:text-base md:text-lg font-bold text-[#4A1D0B] flex items-center justify-center gap-2 text-center px-4">
               <ShieldCheck className="w-5 h-5 text-emerald-700 shrink-0" />
               <span>কোনো অগ্রিম পেমেন্ট ছাড়াই অর্ডার করুন! ডেলিভারি ম্যানের সামনে দেখে ও টেস্ট করে টাকা পরিশোধ করুন</span>
             </p>
@@ -1019,6 +1026,7 @@ export function OrderLandingClient({ initialProducts }: { initialProducts?: Funn
       </section>
 
       {/* 5. CUSTOMER REVIEWS & TESTIMONIALS SECTION */}
+      {reviews.length > 0 && (
       <section className="py-8 sm:py-16 bg-white border-y border-gray-200">
         <div className="container mx-auto px-4 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
@@ -1094,11 +1102,11 @@ export function OrderLandingClient({ initialProducts }: { initialProducts?: Funn
               ref={reviewSliderRef}
               onScroll={checkReviewScroll}
               className={`flex gap-4 sm:gap-6 overflow-x-auto scroll-smooth scrollbar-none snap-x snap-mandatory py-4 px-1 ${
-                REVIEWS.length <= 3 ? "md:justify-center" : ""
+                reviews.length <= 3 ? "md:justify-center" : ""
               }`}
               style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
             >
-              {REVIEWS.map((r, idx) => (
+              {reviews.map((r, idx) => (
                 <div
                   key={r.id || idx}
                   onClick={() => setSelectedReviewImage(r.image)}
@@ -1142,7 +1150,7 @@ export function OrderLandingClient({ initialProducts }: { initialProducts?: Funn
 
               {/* Pagination Dots */}
               <div className="flex items-center gap-1.5">
-                {REVIEWS.map((_, idx) => (
+                {reviews.map((_, idx) => (
                   <button
                     key={idx}
                     type="button"
@@ -1174,6 +1182,7 @@ export function OrderLandingClient({ initialProducts }: { initialProducts?: Funn
           </div>
         </div>
       </section>
+      )}
 
       {/* 7. THE MAIN 1-PAGE CHECKOUT FORM SECTION */}
       <section ref={orderFormRef} id="order-form" className="py-8 sm:py-20 bg-[#faf9f6]">

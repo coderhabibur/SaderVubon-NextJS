@@ -89,7 +89,7 @@ export async function findCustomer(query: string): Promise<any | null> {
     const clean = query.trim();
     // 1. Try search by email
     const emailRes = await fetch(
-      `${WORDPRESS_URL}/wp-json/wc/v3/customers?email=${encodeURIComponent(clean)}`,
+      `${WORDPRESS_URL}/wp-json/wc/v3/customers?email=${encodeURIComponent(clean)}&role=all`,
       {
         headers: getAuthHeader(),
         cache: "no-store",
@@ -104,7 +104,7 @@ export async function findCustomer(query: string): Promise<any | null> {
 
     // 2. Try general search (username or phone)
     const searchRes = await fetch(
-      `${WORDPRESS_URL}/wp-json/wc/v3/customers?search=${encodeURIComponent(clean)}&per_page=5`,
+      `${WORDPRESS_URL}/wp-json/wc/v3/customers?search=${encodeURIComponent(clean)}&per_page=5&role=all`,
       {
         headers: getAuthHeader(),
         cache: "no-store",

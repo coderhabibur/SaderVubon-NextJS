@@ -341,3 +341,61 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   animation: none;
   transform: none;
 }
+
+/* Floating Action Icon Animations */
+@keyframes wa-ripple {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@keyframes phone-ring {
+  0%, 60%, 100% {
+    transform: rotate(0deg);
+  }
+  65%, 75%, 85% {
+    transform: rotate(-14deg);
+  }
+  70%, 80%, 90% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes float-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.animate-wa-ripple {
+  animation: wa-ripple 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-phone-ring {
+  animation: phone-ring 3.2s ease-in-out infinite;
+}
+
+.animate-float-bob {
+  animation: float-bob 3s ease-in-out infinite;
+}
+
+@keyframes arrow-float {
+  0%, 100% {
+    transform: translateY(1px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+.animate-arrow-float {
+  animation: arrow-float 1.8s ease-in-out infinite;
+}

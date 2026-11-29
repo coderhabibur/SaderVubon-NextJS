@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Search,
   Package,
@@ -41,26 +42,26 @@ interface TrackedOrder {
 }
 
 export function TrackOrderClientView() {
+  const searchParams = useSearchParams();
   const [orderId, setOrderId] = useState("");
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [trackedOrder, setTrackedOrder] = useState<TrackedOrder | null>(null);
 
-  const handleTrack = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const trackOrderById = useCallback(async (idValue: string, phoneValue = "") => {
     setError(null);
     setTrackedOrder(null);
 
-    if (!orderId.trim()) {
+    if (!idValue.trim()) {
       setError("Please enter your Order ID number.");
       return;
     }
 
     setLoading(true);
     try {
-      const url = `/api/track-order?id=${encodeURIComponent(orderId.trim())}${
-        phone.trim() ? `&phone=${encodeURIComponent(phone.trim())}` : ""
+      const url = `/api/track-order?id=${encodeURIComponent(idValue.trim())}${
+        phoneValue.trim() ? `&phone=${encodeURIComponent(phoneValue.trim())}` : ""
       }`;
       const res = await fetch(url);
       const data = await res.json();
@@ -75,6 +76,23 @@ export function TrackOrderClientView() {
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    const paramId = searchParams.get("id")?.trim() || "";
+    const paramPhone = searchParams.get("phone")?.trim() || "";
+    if (!paramId) return;
+
+    setOrderId(paramId);
+    if (paramPhone) {
+      setPhone(paramPhone);
+    }
+    trackOrderById(paramId, paramPhone);
+  }, [searchParams, trackOrderById]);
+
+  const handleTrack = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await trackOrderById(orderId, phone);
   };
 
   const getStatusStep = (status: string) => {
@@ -111,7 +129,7 @@ export function TrackOrderClientView() {
 
   return (
     <div className="bg-gray-50 py-8 sm:py-12">
-      <div className={`container mx-auto px-4 ${trackedOrder ? "max-w-3xl" : "max-w-2xl"} transition-all duration-300`}>
+      <div className="container mx-auto px-4 max-w-3xl">
         {/* 1. Breadcrumbs */}
         <nav className="flex items-center gap-2 text-xs text-gray-500 mb-6 font-medium">
           <Link href="/" className="hover:text-brand-green transition">

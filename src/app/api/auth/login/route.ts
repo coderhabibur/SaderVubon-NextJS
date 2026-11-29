@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
           firstName: cleanInput.split("@")[0],
           lastName: "",
           email: cleanInput.includes("@") ? cleanInput : "",
-          phone: !cleanInput.includes("@") ? cleanInput : "",
+          phone: /^\+?[\d\s-]{6,}$/.test(cleanInput) ? cleanInput : "",
           address: "",
           city: "Dhaka",
         };

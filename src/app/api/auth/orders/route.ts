@@ -59,6 +59,7 @@ export async function GET(req: NextRequest) {
                 name: item.name,
                 quantity: item.quantity,
                 total: item.total,
+                image: item.image?.src || "",
               }))
             : [],
           shippingAddress: `${o.billing?.address_1 || ""} ${o.billing?.city || ""}`.trim(),

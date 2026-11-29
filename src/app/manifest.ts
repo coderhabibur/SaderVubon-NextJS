@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
+import { getSiteIconUrl } from "@/lib/woocommerce";
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const siteIconUrl = await getSiteIconUrl();
+
   return {
     name: `${siteConfig.name} - ${siteConfig.englishName}`,
     short_name: siteConfig.englishName,
@@ -11,22 +14,20 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#062b1e",
     theme_color: "#062b1e",
     orientation: "portrait",
-    icons: [
-      {
-        src: "/favicon.svg",
-        sizes: "any",
-        type: "image/svg+xml",
-      },
-      {
-        src: "/icon",
-        sizes: "32x32",
-        type: "image/png",
-      },
-      {
-        src: "/apple-icon",
-        sizes: "180x180",
-        type: "image/png",
-      },
-    ],
+    icons: siteIconUrl
+      ? [
+          {
+            src: siteIconUrl,
+            sizes: "512x512",
+            type: "image/png",
+          },
+        ]
+      : [
+          {
+            src: "/favicon.svg",
+            sizes: "any",
+            type: "image/svg+xml",
+          },
+        ],
   };
 }

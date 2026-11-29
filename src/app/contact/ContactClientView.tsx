@@ -2,19 +2,40 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Phone, MessageCircle, Mail, MapPin, Send, CheckCircle2, Clock } from "lucide-react";
+import { ChevronRight, Phone, Mail, MapPin, Send, CheckCircle2, Clock, Loader2 } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { WhatsAppIcon } from "@/components/icons/BrandIcons";
 
 export function ContactClientView() {
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (name && phone && message) {
+    if (!name.trim() || !phone.trim() || !message.trim()) return;
+
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, phone, message }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data?.error || "মেসেজ পাঠানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।");
+        return;
+      }
       setSubmitted(true);
+    } catch {
+      setError("নেটওয়ার্ক সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -69,7 +90,7 @@ export function ContactClientView() {
             {/* WhatsApp */}
             <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex items-start gap-4">
               <div className="w-12 h-12 bg-emerald-50 text-brand-green rounded-xl flex items-center justify-center shrink-0">
-                <MessageCircle className="w-6 h-6" />
+                <WhatsAppIcon className="w-6 h-6" />
               </div>
               <div>
                 <p className="text-xs font-bold text-gray-500">সরাসরি হোয়াটসঅ্যাপ</p>
@@ -194,12 +215,28 @@ export function ContactClientView() {
                     />
                   </div>
 
+                  {error && (
+                    <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+                      {error}
+                    </div>
+                  )}
+
                   <button
                     type="submit"
-                    className="w-full py-3.5 px-6 rounded-xl bg-brand-green hover:bg-brand-green-hover text-white font-black text-sm flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] cursor-pointer"
+                    disabled={loading}
+                    className="w-full py-3.5 px-6 rounded-xl bg-brand-green hover:bg-brand-green-hover disabled:opacity-60 disabled:cursor-not-allowed text-white font-black text-sm flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] cursor-pointer"
                   >
-                    <Send className="w-4 h-4" />
-                    <span>মেসেজ পাঠান</span>
+                    {loading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>পাঠানো হচ্ছে...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-4 h-4" />
+                        <span>মেসেজ পাঠান</span>
+                      </>
+                    )}
                   </button>
                 </form>
               )}

@@ -4,15 +4,42 @@ import { CategorySlider, CategoryItem } from "@/components/CategorySlider";
 import { SectionTitle } from "@/components/SectionTitle";
 import { CustomerReviews } from "@/components/CustomerReviews";
 import { WhyChooseUs } from "@/components/WhyChooseUs";
-import { getLiveProducts, getHomepageSections, getHomepageCategories, getFilteredProducts, LiveProduct } from "@/lib/woocommerce";
+import { getLiveProducts, getHomepageSections, getHomepageCategories, getFilteredProducts, prioritizeAmsotto, getReviewImages, LiveProduct } from "@/lib/woocommerce";
 import { Rocket, RefreshCw, CreditCard, Headphones, ArrowRight, Sparkles, Flame, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
 export const revalidate = 120;
 
+const BANGLA_CATEGORY_NAMES: Record<string, string> = {
+  pickle: "আচার",
+  honey: "মধু",
+  gur: "গুড়",
+  "khejur-gur": "খেজুরের গুড়",
+  "khejurer-gur": "খেজুরের গুড়",
+  "taler-gur": "তালের গুড়",
+  "akher-gur": "আখের গুড়",
+  mango: "রাজশাহীর আম",
+  oil: "সরিষার তেল",
+  offer: "কম্বো ও অফার",
+  "combo-package": "কম্বো প্যাকেজ",
+};
+
+function getBanglaCategoryLabel(slug?: string, name?: string): string {
+  const bySlug = slug ? BANGLA_CATEGORY_NAMES[slug.toLowerCase()] : undefined;
+  if (bySlug) return bySlug;
+
+  const byName = name ? BANGLA_CATEGORY_NAMES[name.trim().toLowerCase()] : undefined;
+  if (byName) return byName;
+
+  return name || "পণ্য";
+}
+
 export default async function Home() {
-  // 1. Fetch dynamic ACF Homepage Sections configured in WordPress Theme Options
-  const acfSections = await getHomepageSections();
+  // 1. Fetch dynamic ACF Homepage Sections & Review Images configured in WordPress Theme Options
+  const [acfSections, reviewImages] = await Promise.all([
+    getHomepageSections(),
+    getReviewImages(),
+  ]);
 
   let dynamicSections: {
     badge?: string;
@@ -29,12 +56,21 @@ export default async function Home() {
         const cat = sec.select_category;
         const catId = typeof cat === "object" && cat !== null ? cat.term_id : (typeof cat === "number" ? cat : undefined);
         const catSlug = typeof cat === "object" && cat !== null ? cat.slug : undefined;
-        const catName = typeof cat === "object" && cat !== null ? cat.name : undefined;
+        const rawCatName = typeof cat === "object" && cat !== null ? cat.name : undefined;
+        const catName = getBanglaCategoryLabel(catSlug, rawCatName);
         const limit = Number(sec.products_limit) || 8;
 
-        const products = catId
-          ? await getFilteredProducts({ category: catId, per_page: limit, revalidate: 120 })
+        const isPickle = catSlug === "pickle";
+        const fetchedProducts = catId
+          ? await getFilteredProducts({
+              category: catId,
+              per_page: isPickle ? Math.max(limit, 24) : limit,
+              revalidate: 120,
+            })
           : [];
+        const products = isPickle
+          ? prioritizeAmsotto(fetchedProducts).slice(0, limit)
+          : fetchedProducts;
 
         return {
           badge: sec.section_top_title,
@@ -58,10 +94,12 @@ export default async function Home() {
       p.categories.some((c) => c.slug === "offer" || c.slug === "combo-package")
   );
 
-  const pickleProducts = allProducts.filter(
-    (p) =>
-      p.name.includes("আচার") ||
-      p.categories.some((c) => c.slug === "pickle")
+  const pickleProducts = prioritizeAmsotto(
+    allProducts.filter(
+      (p) =>
+        p.name.includes("আচার") ||
+        p.categories.some((c) => c.slug === "pickle")
+    )
   );
 
   const gurAndHoneyProducts = allProducts.filter(
@@ -349,7 +387,7 @@ export default async function Home() {
       <WhyChooseUs />
 
       {/* 8. Customer Reviews & Social Proof */}
-      <CustomerReviews />
+      <CustomerReviews reviews={reviewImages} />
     </div>
   );
 }

@@ -385,6 +385,9 @@ export async function getHomepageCategories(): Promise<CategoryItem[]> {
     const toBanglaNum = (num: number | string) =>
       String(num).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[parseInt(d, 10)] || d);
 
+    const normalizeName = (str: string) =>
+      str.replace(/\s+/g, " ").trim().normalize("NFC");
+
     const categories: CategoryItem[] = data.map((raw: any, idx: number) => {
       // In ACF, raw can be the category term object directly, or wrapped in product_categories / select_category
       const item =
@@ -425,8 +428,11 @@ export async function getHomepageCategories(): Promise<CategoryItem[]> {
       } else if (item?.image && typeof item.image === "object" && item.image.url) {
         imageUrl = item.image.url;
       } else {
+        const normalizedName = normalizeName(name);
         const matched = DEFAULT_HOMEPAGE_CATEGORIES.find(
-          (d) => d.name === name || (slug && d.link.includes(slug))
+          (d) =>
+            normalizeName(d.name) === normalizedName ||
+            (slug && d.link.includes(slug))
         );
         imageUrl = matched ? matched.image : "/logo.webp";
       }
@@ -456,6 +462,78 @@ export async function getHomepageSections(): Promise<ACFHomepageSection[]> {
     return Array.isArray(data) ? data : [];
   } catch (error) {
     console.error("Error fetching ACF homepage sections:", error);
+    return [];
+  }
+}
+
+export interface ReviewImageItem {
+  id: number;
+  image: string;
+  alt: string;
+}
+
+function extractImageUrl(raw: unknown): string {
+  if (typeof raw === "string") return raw.trim();
+  if (!raw || typeof raw !== "object") return "";
+  const obj = raw as Record<string, unknown>;
+  for (const key of ["url", "src", "image", "review_image"]) {
+    const val = obj[key];
+    if (typeof val === "string" && val.trim()) return val.trim();
+    if (val && typeof val === "object" && typeof (val as Record<string, unknown>).url === "string") {
+      return ((val as Record<string, unknown>).url as string).trim();
+    }
+  }
+  return "";
+}
+
+export async function getSiteIconUrl(): Promise<string | null> {
+  try {
+    const res = await fetch(`${WORDPRESS_URL}/wp-json/`, {
+      next: { revalidate: 3600 },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const url = typeof data?.site_icon_url === "string" ? data.site_icon_url.trim() : "";
+    return url || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getReviewImages(): Promise<ReviewImageItem[]> {
+  try {
+    const res = await fetch(`${WORDPRESS_URL}/wp-json/custom/v1/reviews`, {
+      next: { revalidate: 120 },
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    const list: unknown[] = Array.isArray(data)
+      ? data
+      : Array.isArray(data?.value)
+      ? data.value
+      : Array.isArray(data?.reviews)
+      ? data.reviews
+      : [];
+
+    return list
+      .map((item, idx) => {
+        const image = extractImageUrl(item);
+        if (!image) return null;
+        const obj = typeof item === "object" && item !== null ? (item as Record<string, unknown>) : null;
+        const alt =
+          (typeof obj?.alt === "string" && obj.alt.trim()) ||
+          (typeof (obj?.image as Record<string, unknown> | undefined)?.alt === "string" &&
+            ((obj?.image as Record<string, unknown>).alt as string).trim()) ||
+          `গ্রাহকের রিভিউ ${idx + 1}`;
+        return {
+          id: typeof obj?.id === "number" ? obj.id : idx + 1,
+          image,
+          alt,
+        };
+      })
+      .filter((item): item is ReviewImageItem => item !== null);
+  } catch (error) {
+    console.error("Error fetching review images:", error);
     return [];
   }
 }
@@ -837,5 +915,11 @@ export async function getOrderById(orderId: number | string): Promise<WcOrderRes
     console.error(`Error fetching order ${orderId}:`, error);
     return null;
   }
+}
+
+export function prioritizeAmsotto(products: LiveProduct[]): LiveProduct[] {
+  const isAmsotto = (name: string) =>
+    name.includes("আমসত্ত্ব") || name.includes("আমসত্ব");
+  return [...products].sort((a, b) => Number(isAmsotto(b.name)) - Number(isAmsotto(a.name)));
 }
 

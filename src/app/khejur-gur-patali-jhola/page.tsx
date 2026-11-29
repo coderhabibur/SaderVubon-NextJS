@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
+import { getReviewImages } from "@/lib/woocommerce";
 import { OrderLandingClient } from "./OrderLandingClient";
 
 export const revalidate = 120;
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function KhejurGurLandingPage() {
-  return <OrderLandingClient />;
+export default async function KhejurGurLandingPage() {
+  const reviewImages = await getReviewImages();
+  return <OrderLandingClient reviewImages={reviewImages} />;
 }

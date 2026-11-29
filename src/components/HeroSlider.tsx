@@ -55,15 +55,15 @@ const slides: HeroSlide[] = [
     imageTag: "AMSHOTTER ACHAR",
     imageTitle: "ঘরোয়া পরিবেশে রোদে শুকিয়ে তৈরি",
     btnPrimaryText: "আমসত্ত্ব আচার অর্ডার করুন",
-    btnPrimaryLink: "/product/%e0%a6%86%e0%a6%ae%e0%a6%b8%e0%a6%a4%e0%a7%8d%e0%a6%ac-%e0%a6%86%e0%a6%9a%e0%a6%be%e0%a6%b0-%e0%a7%ab%e0%a7%a6%e0%a7%a6-%e0%a6%97%e0%a7%8d%e0%a6%b0%e0%a6%be%e0%a6%ae",
+    btnPrimaryLink: "/category/pickle",
     btnSecondaryText: "সকল আচার দেখুন",
     btnSecondaryLink: "/category/pickle",
   },
   {
     badge: "সেরা সাশ্রয়ী প্যাকেজ",
     titlePrimary: "রোগ প্রতিরোধে প্রাকৃতিক মহৌষধ",
-    titleHighlight: "খাঁটি মধু কম্বো প্যাকেজ (Honey Combo)",
-    description: "সুন্দরবনের খলিসা, গরান ও কালোজিরা ফুলের ১০০% অপরিশোধিত ও খাঁটি চাকের মধুর বিশেষ সাশ্রয়ী কম্বো অফার।",
+    titleHighlight: "খাঁটি মধু",
+    description: "প্রকৃতির নানা ফুলের মিষ্টি ঘ্রাণ ও স্বাদের সমাহার! কালোজিরা, লিচু, বরই, সরিষা ফুলের মধু থেকে শুরু করে সুন্দরবনের প্রাকৃতিক মধুর সংগ্রহ।",
     image: "https://sadervubon.com/wp-content/uploads/2026/11/honey-image-1.webp",
     imageTag: "100% PURE HONEY",
     imageTitle: "১০০% প্রাকৃতিক মধু",
@@ -213,7 +213,12 @@ export function HeroSlider() {
                     {/* Glowing Accent Aura */}
                     <div className="absolute -inset-3 bg-gradient-to-tr from-amber-400/20 via-emerald-500/20 to-transparent rounded-3xl blur-xl -z-10 pointer-events-none" />
 
-                    <div className="relative w-full max-w-[480px] sm:max-w-[540px] lg:max-w-[580px] xl:max-w-[620px] aspect-[5/4] sm:aspect-[16/10] lg:aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border-4 border-white/90 group bg-gray-100">
+                    <Link
+                      href={slide.btnPrimaryLink}
+                      prefetch={true}
+                      aria-label={slide.imageTitle}
+                      className="block relative w-full max-w-[480px] sm:max-w-[540px] lg:max-w-[580px] xl:max-w-[620px] aspect-[5/4] sm:aspect-[16/10] lg:aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border-4 border-white/90 group bg-gray-100"
+                    >
                       <Image
                         src={slide.image}
                         alt={slide.imageTitle}
@@ -239,7 +244,7 @@ export function HeroSlider() {
                           {slide.imageTitle}
                         </h4>
                       </div>
-                    </div>
+                    </Link>
                   </div>
                 </div>
               </div>

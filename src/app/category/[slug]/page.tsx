@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight, Sparkles } from "lucide-react";
 import { ShopClientView } from "@/app/shop/ShopClientView";
-import { getFilteredProductsWithPagination, getLiveCategories, getLiveAttributesWithTerms, LiveProduct, findCategoryBySlugOrName } from "@/lib/woocommerce";
+import { getFilteredProductsWithPagination, getLiveCategories, getLiveAttributesWithTerms, LiveProduct, findCategoryBySlugOrName, prioritizeAmsotto } from "@/lib/woocommerce";
 import { siteConfig } from "@/config/site";
 
 export const revalidate = 300;
@@ -134,14 +134,27 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   const currentCat = findCategoryBySlugOrName(categories, decodedSlug);
   const categoryId = currentCat?.id;
+  const isPickle =
+    currentCat?.slug.toLowerCase() === "pickle" ||
+    decodedSlug.toLowerCase() === "pickle";
 
-  const { products, total, totalPages, currentPage } = await getFilteredProductsWithPagination({
+  const perPage = 12;
+  const fetched = await getFilteredProductsWithPagination({
     category: categoryId,
     orderby: "date",
     order: "desc",
     page: 1,
-    per_page: 12,
+    per_page: isPickle ? 50 : perPage,
   });
+
+  const products = isPickle
+    ? prioritizeAmsotto(fetched.products).slice(0, perPage)
+    : fetched.products;
+  const total = fetched.total;
+  const totalPages = isPickle
+    ? Math.max(1, Math.ceil(total / perPage))
+    : fetched.totalPages;
+  const currentPage = fetched.currentPage;
 
   const bnInfo =
     (currentCat ? CATEGORY_NAMES_BN[currentCat.slug.toLowerCase()] : null) ||

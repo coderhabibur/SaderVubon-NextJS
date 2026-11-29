@@ -3,8 +3,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { MapPin, Mail, Phone, MessageCircle, Heart, Sparkles, ArrowRight, ShieldCheck } from "lucide-react";
+import { MapPin, Mail, Phone, Heart, Sparkles, ArrowRight, ShieldCheck } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { WhatsAppIcon } from "@/components/icons/BrandIcons";
 
 export function Footer() {
   const pathname = usePathname();
@@ -76,7 +77,9 @@ export function Footer() {
                 className="w-10 h-10 rounded-xl bg-emerald-900/60 hover:bg-amber-500 hover:text-gray-950 text-white flex items-center justify-center transition-all duration-300 border border-emerald-800/50 hover:scale-110 shadow-xs"
                 title="Messenger"
               >
-                <MessageCircle className="w-5 h-5" />
+                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.14.26.35.27.57l.05 1.78c.02.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.06.91.25 1.87.38 2.88.38 5.64 0 10-4.13 10-9.7C22 6.13 17.64 2 12 2zm5.98 7.46-2.94 4.66c-.47.74-1.47.92-2.17.39l-2.34-1.75a.6.6 0 0 0-.72 0l-3.16 2.4c-.42.32-.97-.19-.69-.64l2.94-4.66c.47-.74 1.47-.92 2.17-.39l2.34 1.75a.6.6 0 0 0 .72 0l3.16-2.4c.42-.32.97.19.69.64z" />
+                </svg>
               </a>
 
               <a
@@ -98,7 +101,7 @@ export function Footer() {
                 className="w-10 h-10 rounded-xl bg-green-600 hover:bg-green-500 text-white flex items-center justify-center transition-all duration-300 hover:scale-110 shadow-xs"
                 title="WhatsApp"
               >
-                <MessageCircle className="w-5 h-5" />
+                <WhatsAppIcon className="w-5 h-5" />
               </a>
             </div>
           </div>

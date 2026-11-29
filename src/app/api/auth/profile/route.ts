@@ -16,10 +16,17 @@ function getAuthHeader(): Record<string, string> {
 export async function PUT(req: NextRequest) {
   try {
     const body = await req.json();
-    const { id, name, phone, address, city } = body;
+    const { id, name, phone, email, address, city, password } = body;
 
     if (!id) {
       return NextResponse.json({ success: false, error: "Missing customer ID." }, { status: 400 });
+    }
+
+    if (password && String(password).length < 6) {
+      return NextResponse.json(
+        { success: false, error: "Password must be at least 6 characters long." },
+        { status: 400 }
+      );
     }
 
     const nameParts = (name || "").trim().split(" ");
@@ -45,6 +52,13 @@ export async function PUT(req: NextRequest) {
 
     if (firstName) updatePayload.first_name = firstName;
     if (lastName) updatePayload.last_name = lastName;
+    if (email && String(email).trim() && !String(email).includes("@sadervubon.customer")) {
+      updatePayload.email = String(email).trim();
+      updatePayload.billing.email = String(email).trim();
+    }
+    if (password) {
+      updatePayload.password = String(password);
+    }
 
     const res = await fetch(`${WORDPRESS_URL}/wp-json/wc/v3/customers/${id}`, {
       method: "PUT",
