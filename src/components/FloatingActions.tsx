@@ -1,18 +1,24 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { ArrowUp } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { WhatsAppIcon, PhoneSolidIcon } from "@/components/icons/BrandIcons";
 
 export function FloatingActions() {
+  const pathname = usePathname();
   const [showBackTop, setShowBackTop] = useState(false);
+  const [hasStickyBuyBar, setHasStickyBuyBar] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+
+  const isProductPage = pathname?.startsWith("/product/");
 
   useEffect(() => {
     const handleScroll = () => {
       const y = window.scrollY;
       setShowBackTop(y > 300);
+      setHasStickyBuyBar(Boolean(isProductPage && y > 450));
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       const progress = docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0;
       setScrollProgress(progress);
@@ -21,7 +27,7 @@ export function FloatingActions() {
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [isProductPage]);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -32,7 +38,11 @@ export function FloatingActions() {
   const strokeDashoffset = circumference * (1 - scrollProgress);
 
   return (
-    <div className="fixed bottom-20 md:bottom-6 right-3.5 md:right-6 z-40 flex flex-col items-center gap-2.5">
+    <div
+      className={`fixed ${
+        hasStickyBuyBar ? "bottom-36" : "bottom-20"
+      } md:bottom-6 right-3.5 md:right-6 z-40 flex flex-col items-center gap-2.5 transition-[bottom] duration-300`}
+    >
       {/* 1. WhatsApp */}
       <a
         href={siteConfig.social.whatsappUrl}

@@ -181,7 +181,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       {/* Breadcrumb Navigation */}
       <div className="bg-gray-50 border-b border-gray-200/80 py-3">
         <div className="container mx-auto px-4 lg:px-8">
-            <nav className="flex items-center gap-2 text-xs sm:text-sm text-gray-500 overflow-x-auto">
+            <nav className="flex items-center gap-2 text-xs sm:text-sm text-gray-500 overflow-x-auto overflow-y-hidden no-scrollbar">
               <Link href="/" prefetch={true} className="hover:text-brand-green flex items-center gap-1 shrink-0">
                 <Home className="w-3.5 h-3.5" />
                 <span>হোম</span>

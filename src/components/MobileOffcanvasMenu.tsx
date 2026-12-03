@@ -12,15 +12,17 @@ import {
   Truck,
   Heart,
   User,
-  Phone,
-  MessageCircle,
-  FileText,
-  Info,
   ChevronRight,
   ChevronDown,
+  ShoppingBag,
+  Settings,
+  LogOut,
+  CheckCircle2,
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { useAuth } from "@/context/AuthContext";
 import { useWishlist } from "@/context/WishlistContext";
+import { WhatsAppIcon, PhoneSolidIcon } from "@/components/icons/BrandIcons";
 import { NavMenuItem, FALLBACK_NAV_ITEMS, normalizeCategorySlug, doCategorySlugsMatch } from "@/lib/woocommerce";
 
 interface MobileOffcanvasMenuProps {
@@ -33,6 +35,7 @@ export function MobileOffcanvasMenu({ isOpen, onClose, navItems }: MobileOffcanv
   const [mounted, setMounted] = useState(false);
   const [animateIn, setAnimateIn] = useState(false);
   const [openSubMenus, setOpenSubMenus] = useState<Record<string | number, boolean>>({});
+  const { user, logout } = useAuth();
   const { totalWishlistItems } = useWishlist();
   const pathname = usePathname();
   const [searchCategory, setSearchCategory] = useState<string | null>(null);
@@ -198,7 +201,7 @@ export function MobileOffcanvasMenu({ isOpen, onClose, navItems }: MobileOffcanv
                         onClick={onClose}
                         className="flex-1 flex items-center gap-2"
                       >
-                        {item.isSpecial && (
+                        {item.isSpecial && !item.label.includes("🔥") && (
                           <Flame className="w-3.5 h-3.5 text-red-500 fill-red-500 shrink-0" />
                         )}
                         <span className="text-sm">{item.label}</span>
@@ -322,72 +325,87 @@ export function MobileOffcanvasMenu({ isOpen, onClose, navItems }: MobileOffcanv
                   )}
                 </Link>
 
-                <Link
-                  href="/account"
-                  prefetch={true}
-                  onClick={onClose}
-                  className={`flex items-center gap-3 px-3.5 py-2 rounded-xl transition ${
-                    isLinkActive("/account")
-                      ? "bg-emerald-50 text-brand-green font-bold"
-                      : "hover:bg-gray-100 hover:text-brand-green"
-                  }`}
-                >
-                  <User className="w-4 h-4 text-brand-green" />
-                  <span>My Account</span>
-                </Link>
+                {user ? (
+                  <div className="mt-2 pt-2 border-t border-gray-100 space-y-1">
+                    <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                      <div className="w-8 h-8 rounded-lg bg-emerald-100 text-brand-green font-black text-sm flex items-center justify-center shrink-0">
+                        {user.name?.charAt(0)?.toUpperCase() || "U"}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-extrabold text-gray-900 truncate">
+                          Welcome, {user.name || "Customer"}!
+                        </p>
+                        <p className="text-[10px] font-bold text-emerald-700 flex items-center gap-1">
+                          <CheckCircle2 className="w-3 h-3 shrink-0" />
+                          <span>Verified Customer</span>
+                        </p>
+                      </div>
+                    </div>
 
-                <Link
-                  href="/shipping-policy"
-                  prefetch={true}
-                  onClick={onClose}
-                  className={`flex items-center gap-3 px-3.5 py-2 rounded-xl transition ${
-                    isLinkActive("/shipping-policy")
-                      ? "bg-emerald-50 text-brand-green font-bold"
-                      : "hover:bg-gray-100 hover:text-brand-green"
-                  }`}
-                >
-                  <FileText className="w-4 h-4 text-gray-400" />
-                  <span>Shipping Policy</span>
-                </Link>
+                    <Link
+                      href="/account?tab=orders"
+                      prefetch={true}
+                      onClick={() => {
+                        window.dispatchEvent(new CustomEvent("account-tab-change", { detail: "orders" }));
+                        onClose();
+                      }}
+                      className="flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-emerald-50 hover:text-brand-green transition"
+                    >
+                      <ShoppingBag className="w-4 h-4 text-brand-green" />
+                      <span>My Orders</span>
+                    </Link>
 
-                <Link
-                  href="/about"
-                  prefetch={true}
-                  onClick={onClose}
-                  className={`flex items-center gap-3 px-3.5 py-2 rounded-xl transition ${
-                    isLinkActive("/about")
-                      ? "bg-emerald-50 text-brand-green font-bold"
-                      : "hover:bg-gray-100 hover:text-brand-green"
-                  }`}
-                >
-                  <Info className="w-4 h-4 text-gray-400" />
-                  <span>About Us</span>
-                </Link>
+                    <Link
+                      href="/account?tab=profile"
+                      prefetch={true}
+                      onClick={() => {
+                        window.dispatchEvent(new CustomEvent("account-tab-change", { detail: "profile" }));
+                        onClose();
+                      }}
+                      className="flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-emerald-50 hover:text-brand-green transition"
+                    >
+                      <Settings className="w-4 h-4 text-gray-500" />
+                      <span>Account Settings</span>
+                    </Link>
 
-                <Link
-                  href="/contact"
-                  prefetch={true}
-                  onClick={onClose}
-                  className={`flex items-center gap-3 px-3.5 py-2 rounded-xl transition ${
-                    isLinkActive("/contact")
-                      ? "bg-emerald-50 text-brand-green font-bold"
-                      : "hover:bg-gray-100 hover:text-brand-green"
-                  }`}
-                >
-                  <Phone className="w-4 h-4 text-gray-400" />
-                  <span>Contact Us</span>
-                </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        logout();
+                        onClose();
+                      }}
+                      className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-rose-600 hover:bg-rose-50 transition cursor-pointer text-left"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      <span>Sign Out</span>
+                    </button>
+                  </div>
+                ) : (
+                  <Link
+                    href="/account"
+                    prefetch={true}
+                    onClick={onClose}
+                    className={`flex items-center gap-3 px-3.5 py-2 rounded-xl transition ${
+                      isLinkActive("/account")
+                        ? "bg-emerald-50 text-brand-green font-bold"
+                        : "hover:bg-gray-100 hover:text-brand-green"
+                    }`}
+                  >
+                    <User className="w-4 h-4 text-brand-green" />
+                    <span>My Account</span>
+                  </Link>
+                )}
               </div>
             </div>
           </div>
 
           {/* 3. Offcanvas Footer (Hotline & WhatsApp) */}
-          <div className="p-4 border-t border-gray-100 bg-gray-50/80 space-y-2 shrink-0">
+          <div className="p-4 border-t border-gray-100 bg-gray-50/90 space-y-2.5 shrink-0">
             <a
               href={`tel:${siteConfig.contact.hotline}`}
-              className="w-full flex items-center justify-center gap-2 bg-brand-green hover:bg-brand-green-hover text-white text-xs font-black py-2.5 px-4 rounded-xl shadow-xs transition active:scale-95"
+              className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#0f7a44] via-[#063b23] to-[#032415] hover:from-[#138f50] hover:to-[#063b23] text-white text-xs font-black py-3 px-4 rounded-xl ring-1 ring-amber-400/35 shadow-[0_4px_14px_rgba(6,59,35,0.28)] transition-all duration-200 active:scale-[0.98]"
             >
-              <Phone className="w-3.5 h-3.5" />
+              <PhoneSolidIcon className="w-4 h-4 shrink-0" />
               <span>Call Hotline: {siteConfig.contact.hotline}</span>
             </a>
 
@@ -395,9 +413,9 @@ export function MobileOffcanvasMenu({ isOpen, onClose, navItems }: MobileOffcanv
               href={siteConfig.social.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow-xs transition active:scale-95"
+              className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#25D366] via-[#1ebe5d] to-[#128C7E] hover:from-[#2ee66d] hover:to-[#128C7E] text-white text-xs font-extrabold py-3 px-4 rounded-xl shadow-[0_4px_14px_rgba(37,211,102,0.3)] transition-all duration-200 active:scale-[0.98]"
             >
-              <MessageCircle className="w-3.5 h-3.5" />
+              <WhatsAppIcon className="w-4 h-4 shrink-0" />
               <span>WhatsApp Support</span>
             </a>
           </div>

@@ -77,6 +77,32 @@ export default function AccountPage() {
   // Logged-in Dashboard state
   const [dashboardTab, setDashboardTab] = useState<"orders" | "profile" | "wishlist" | "cart">("orders");
 
+  useEffect(() => {
+    const syncTabFromUrl = () => {
+      if (typeof window === "undefined") return;
+      const tab = new URLSearchParams(window.location.search).get("tab");
+      if (tab === "orders" || tab === "profile" || tab === "wishlist" || tab === "cart") {
+        setDashboardTab(tab);
+      }
+    };
+
+    const handleTabEvent = (e: Event) => {
+      const customEvent = e as CustomEvent<string>;
+      const tab = customEvent.detail;
+      if (tab === "orders" || tab === "profile" || tab === "wishlist" || tab === "cart") {
+        setDashboardTab(tab);
+      }
+    };
+
+    syncTabFromUrl();
+    window.addEventListener("popstate", syncTabFromUrl);
+    window.addEventListener("account-tab-change", handleTabEvent);
+    return () => {
+      window.removeEventListener("popstate", syncTabFromUrl);
+      window.removeEventListener("account-tab-change", handleTabEvent);
+    };
+  }, []);
+
   const getOrderStatusStyle = (status: string) => {
     const normalized = (status || "").toLowerCase();
     if (normalized === "completed") {
@@ -634,112 +660,82 @@ export default function AccountPage() {
         {user && (
           <div className="space-y-6">
             {/* Header Banner */}
-            <div className="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-xs">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-brand-green border border-emerald-200/80 flex items-center justify-center shrink-0 font-black text-2xl shadow-2xs">
-                    {user.name ? user.name.charAt(0).toUpperCase() : "U"}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <h1 className="text-xl sm:text-2xl font-black text-gray-950">
-                        Welcome, {user.name}!
-                      </h1>
-                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-brand-green text-[11px] font-bold border border-emerald-200/80">
-                        Verified Customer
-                      </span>
-                    </div>
-                    <p className="text-xs sm:text-sm text-gray-500 mt-1 flex items-center gap-3 flex-wrap">
-                      {user.phone && /^\+?[\d\s-]{6,}$/.test(user.phone) && (
-                        <span className="inline-flex items-center gap-1.5">
-                          <Phone className="w-3.5 h-3.5 text-brand-green shrink-0" />
-                          <span>{user.phone}</span>
-                        </span>
-                      )}
-                      {user.email && !user.email.includes("@sadervubon.customer") && (
-                        <span className="inline-flex items-center gap-1.5">
-                          <Mail className="w-3.5 h-3.5 text-brand-green shrink-0" />
-                          <span>{user.email}</span>
-                        </span>
-                      )}
-                    </p>
-                  </div>
+            <div className="bg-white rounded-3xl border border-gray-200 p-4 sm:p-8 shadow-xs">
+              <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-emerald-50 text-brand-green border border-emerald-200/80 flex items-center justify-center shrink-0 font-black text-lg sm:text-2xl shadow-2xs">
+                  {user.name ? user.name.charAt(0).toUpperCase() : "U"}
                 </div>
-
-                <div className="flex items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={logout}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-gray-200 hover:bg-red-50 hover:border-red-200 hover:text-red-600 text-gray-700 text-xs font-bold transition cursor-pointer"
-                  >
-                    <LogOut className="w-4 h-4" />
-                    <span>Sign Out</span>
-                  </button>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h1 className="text-lg sm:text-2xl font-black text-gray-950 truncate">
+                      Welcome, {user.name}!
+                    </h1>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-brand-green text-[10px] sm:text-[11px] font-bold border border-emerald-200/80 whitespace-nowrap">
+                      Verified Customer
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-gray-500 mt-1 flex items-center gap-3 flex-wrap">
+                    {user.phone && /^\+?[\d\s-]{6,}$/.test(user.phone) && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Phone className="w-3.5 h-3.5 text-brand-green shrink-0" />
+                        <span>{user.phone}</span>
+                      </span>
+                    )}
+                    {user.email && !user.email.includes("@sadervubon.customer") && (
+                      <span className="inline-flex items-center gap-1.5 truncate">
+                        <Mail className="w-3.5 h-3.5 text-brand-green shrink-0" />
+                        <span className="truncate">{user.email}</span>
+                      </span>
+                    )}
+                  </p>
                 </div>
               </div>
 
               {/* Navigation Tabs */}
-              <div className="flex items-center gap-2 border-t border-gray-100 mt-6 pt-5 overflow-x-auto no-scrollbar">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 border-t border-gray-100 mt-5 pt-4">
                 <button
                   type="button"
                   onClick={() => setDashboardTab("orders")}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap cursor-pointer ${
+                  className={`flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 px-3 py-2.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap cursor-pointer ${
                     dashboardTab === "orders"
                       ? "bg-brand-green text-white shadow-xs"
-                      : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                      : "bg-gray-50 sm:bg-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                   }`}
                 >
-                  <Package className="w-4 h-4" />
+                  <Package className="w-4 h-4 shrink-0" />
                   <span>My Orders ({orders.length})</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setDashboardTab("profile")}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap cursor-pointer ${
+                  className={`flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 px-3 py-2.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap cursor-pointer ${
                     dashboardTab === "profile"
                       ? "bg-brand-green text-white shadow-xs"
-                      : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                      : "bg-gray-50 sm:bg-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                   }`}
                 >
-                  <Settings className="w-4 h-4" />
+                  <Settings className="w-4 h-4 shrink-0" />
                   <span>Account Settings</span>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => setDashboardTab("wishlist")}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap cursor-pointer ${
-                    dashboardTab === "wishlist"
-                      ? "bg-brand-green text-white shadow-xs"
-                      : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                  }`}
+                  onClick={logout}
+                  className="hidden lg:inline-flex ml-auto items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-rose-200/80 hover:bg-rose-50 hover:border-rose-300 text-rose-600 text-sm font-bold transition whitespace-nowrap cursor-pointer"
                 >
-                  <Heart className={`w-4 h-4 ${dashboardTab === "wishlist" ? "text-white" : "text-rose-500"}`} />
-                  <span>My Wishlist ({totalWishlistItems})</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setDashboardTab("cart")}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap cursor-pointer ${
-                    dashboardTab === "cart"
-                      ? "bg-brand-green text-white shadow-xs"
-                      : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                  }`}
-                >
-                  <ShoppingBag className={`w-4 h-4 ${dashboardTab === "cart" ? "text-white" : "text-brand-green"}`} />
-                  <span>Cart ({totalItems})</span>
+                  <LogOut className="w-4 h-4 shrink-0" />
+                  <span>Sign Out</span>
                 </button>
               </div>
             </div>
 
             {/* TAB CONTENT: ORDERS */}
             {dashboardTab === "orders" && (
-              <div className="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-xs">
-                <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
+              <div className="bg-white rounded-3xl border border-gray-200 p-4 sm:p-8 shadow-xs">
+                <div className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-gray-100">
                   <div>
-                    <h2 className="text-lg font-black text-gray-950">
+                    <h2 className="text-base sm:text-lg font-black text-gray-950">
                       Order History
                     </h2>
                     <p className="text-xs text-gray-500 mt-0.5">
@@ -749,9 +745,9 @@ export default function AccountPage() {
 
                   <Link
                     href="/shop"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-green hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-green hover:underline whitespace-nowrap shrink-0"
                   >
-                    <span>Shop More Products</span>
+                    <span>Shop More</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
@@ -1187,10 +1183,10 @@ export default function AccountPage() {
 
             {/* TAB CONTENT: WISHLIST */}
             {dashboardTab === "wishlist" && (
-              <div className="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-xs">
-                <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
+              <div className="bg-white rounded-3xl border border-gray-200 p-4 sm:p-8 shadow-xs">
+                <div className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-gray-100">
                   <div>
-                    <h2 className="text-lg font-black text-gray-950">
+                    <h2 className="text-base sm:text-lg font-black text-gray-950">
                       My Wishlist ({totalWishlistItems})
                     </h2>
                     <p className="text-xs text-gray-500 mt-0.5">
@@ -1200,7 +1196,7 @@ export default function AccountPage() {
 
                   <Link
                     href="/shop"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-green hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-green hover:underline whitespace-nowrap shrink-0"
                   >
                     <span>Explore Shop</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -1306,10 +1302,10 @@ export default function AccountPage() {
 
             {/* TAB CONTENT: CART */}
             {dashboardTab === "cart" && (
-              <div className="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-xs">
-                <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
+              <div className="bg-white rounded-3xl border border-gray-200 p-4 sm:p-8 shadow-xs">
+                <div className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-gray-100">
                   <div>
-                    <h2 className="text-lg font-black text-gray-950">
+                    <h2 className="text-base sm:text-lg font-black text-gray-950">
                       Shopping Cart ({totalItems})
                     </h2>
                     <p className="text-xs text-gray-500 mt-0.5">
@@ -1319,7 +1315,7 @@ export default function AccountPage() {
 
                   <Link
                     href="/shop"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-green hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-green hover:underline whitespace-nowrap shrink-0"
                   >
                     <span>Continue Shopping</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -1430,19 +1426,19 @@ export default function AccountPage() {
                         </strong>
                       </div>
 
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
                         <Link
                           href="/cart"
-                          className="px-4 py-2.5 rounded-xl border border-gray-300 hover:bg-gray-100 text-gray-700 text-xs font-bold transition"
+                          className="inline-flex items-center justify-center px-3.5 sm:px-4 py-2.5 rounded-xl border border-gray-300 hover:bg-gray-100 text-gray-700 text-xs font-bold transition whitespace-nowrap shrink-0"
                         >
                           Full Cart
                         </Link>
                         <Link
                           href="/checkout"
-                          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-brand-green hover:bg-brand-green-hover text-white text-xs sm:text-sm font-bold shadow-md transition"
+                          className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 rounded-xl bg-brand-green hover:bg-brand-green-hover text-white text-xs sm:text-sm font-bold shadow-md transition whitespace-nowrap"
                         >
                           <span>Proceed to Checkout</span>
-                          <ArrowRight className="w-4 h-4" />
+                          <ArrowRight className="w-4 h-4 shrink-0" />
                         </Link>
                       </div>
                     </div>

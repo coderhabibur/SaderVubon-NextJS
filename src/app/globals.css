@@ -170,6 +170,15 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   background: #107c41;
 }
 
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Rich eCommerce Product Description Typography */
 .prose-sadervubon {
   color: #374151;

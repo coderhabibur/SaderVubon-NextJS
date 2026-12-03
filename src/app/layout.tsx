@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(siteConfig.url),
     title: {
-      default: `${siteConfig.name} - খাঁটি ও বিশুদ্ধ প্রাকৃতিক খাদ্য সামগ্রী | ${siteConfig.englishName}`,
+      default: `${siteConfig.name}- স্বাদ ও বিশুদ্ধতাই সেরা`,
       template: `%s | ${siteConfig.name} (${siteConfig.englishName})`,
     },
     description: siteConfig.description,
@@ -49,7 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: "bn_BD",
       url: siteConfig.url,
       siteName: `${siteConfig.name} - ${siteConfig.englishName}`,
-      title: `${siteConfig.name} - খাঁটি ও বিশুদ্ধ প্রাকৃতিক খাদ্য সামগ্রী`,
+      title: `${siteConfig.name}- স্বাদ ও বিশুদ্ধতাই সেরা`,
       description: siteConfig.description,
       images: [
         {
